@@ -6,7 +6,7 @@
 
 Razer Chroma integration for Skyrim SE/AE as an SKSE plugin. Lights on every Chroma device react to the game: attributes, combat, damage, weather, time of day, transformations, menus and SunHelm survival needs (hunger, thirst, fatigue, cold).
 
-Works with Razer Synapse or any compatible `RzChromaSDK64.dll` (e.g. open-chroma). Built with CommonLibSSE-NG via Address Library, so the DLL runs on 1.5.97 (Nolvus) and 1.6.x.
+Works with Razer Synapse or any compatible `RzChromaSDK64.dll` (e.g. open-chroma). Built with CommonLibSSE-NG via Address Library, so the DLL runs on 1.5.97 (Nolvus), 1.6.x and 1.7.x.
 
 ## What reacts
 
@@ -40,7 +40,7 @@ Install `Skhroma-<version>.zip` with Mod Organizer 2 or Vortex, or extract it in
 Requirements: Visual Studio 2022 (C++ workload or Build Tools), vcpkg with `VCPKG_ROOT` set.
 
 ```powershell
-git clone --recurse-submodules https://github.com/CharmedBaryon/CommonLibSSE-NG.git external/CommonLibSSE-NG
+git submodule update --init --recursive
 cmake --preset vs2022
 cmake --build --preset release
 ```
@@ -59,4 +59,4 @@ To build straight into an MO2 mod folder, create a `CMakeUserPresets.json` (git-
 
 ## License
 
-[MIT](LICENSE). Built on [CommonLibSSE-NG](https://github.com/CharmedBaryon/CommonLibSSE-NG) (MIT).
+[MIT](LICENSE). Built on [CommonLibSSE-NG](https://github.com/alandtse/CommonLibSSE-NG) (GPL-3.0-or-later with a modding exception).

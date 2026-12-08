@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(
 	Skhroma
-	VERSION 1.0.1
+	VERSION 1.0.2
 	LANGUAGES CXX
 )
 
@@ -11,13 +11,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 
 # ---------------------------------------------------------------------------
-# CommonLibSSE-NG (vendored in external/, not tracked by git)
-# Nolvus runs 1.5.97 (SE), but we keep AE enabled so the DLL also works on 1.6.x.
+# CommonLibSSE-NG (alandtse fork, git submodule in external/)
+# The fork reads the format 5 Address Library that Skyrim 1.7.x ships with, which the
+# CharmedBaryon original cannot. SE and AE are both enabled so one DLL covers 1.5.97 to 1.7.x.
 # ---------------------------------------------------------------------------
 set(COMMONLIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/CommonLibSSE-NG" CACHE PATH "CommonLibSSE-NG source dir")
 if(NOT EXISTS "${COMMONLIB_DIR}/CMakeLists.txt")
 	message(FATAL_ERROR "CommonLibSSE-NG not found at ${COMMONLIB_DIR}. Run:\n"
-		"  git clone --recurse-submodules https://github.com/CharmedBaryon/CommonLibSSE-NG.git external/CommonLibSSE-NG")
+		"  git submodule update --init --recursive\n"
+		"or point -DCOMMONLIB_DIR at an existing checkout.")
 endif()
 
 set(ENABLE_SKYRIM_SE ON CACHE BOOL "" FORCE)

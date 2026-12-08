@@ -28,22 +28,22 @@ int main()
 		const float t = i / static_cast<float>(FPS);
 		const float hp = 1.0f - t / DURATION;
 		const float beat = hp < 0.3f ? 0.5f + 0.5f * std::sin(t * 12.0f) : 0.0f;
-		const Color bg = Lerp(Palette::Torch * 0.25f, Palette::Health, beat * 0.8f);
+		const Rgb bg = Lerp(Palette::Torch * 0.25f, Palette::Health, beat * 0.8f);
 
 		for (int r = 0; r < Chroma::Keyboard::ROWS; ++r) {
 			for (int c = 0; c < Chroma::Keyboard::COLS; ++c) {
-				frame.keyboard.Color[r][c] = bg.ToColorRef();
+				frame.keyboard.Rgb[r][c] = bg.ToColorRef();
 			}
 		}
 		for (int k = 0; k < 12; ++k) {  // F1..F12 health bar
 			const float fill = std::clamp(hp * 12.0f - k, 0.0f, 1.0f);
-			frame.keyboard.Color[0][3 + k] = Lerp(Palette::Health * 0.05f, Palette::Health, fill).ToColorRef();
+			frame.keyboard.Rgb[0][3 + k] = Lerp(Palette::Health * 0.05f, Palette::Health, fill).ToColorRef();
 		}
-		for (auto& row : frame.mouse.Color) for (auto& led : row) led = bg.ToColorRef();
-		for (auto& led : frame.mousepad.Color) led = bg.ToColorRef();
-		for (auto& led : frame.headset.Color) led = bg.ToColorRef();
-		for (auto& row : frame.keypad.Color) for (auto& led : row) led = bg.ToColorRef();
-		for (auto& led : frame.chromaLink.Color) led = bg.ToColorRef();
+		for (auto& row : frame.mouse.Rgb) for (auto& led : row) led = bg.ToColorRef();
+		for (auto& led : frame.mousepad.Rgb) led = bg.ToColorRef();
+		for (auto& led : frame.headset.Rgb) led = bg.ToColorRef();
+		for (auto& row : frame.keypad.Rgb) for (auto& led : row) led = bg.ToColorRef();
+		for (auto& led : frame.chromaLink.Rgb) led = bg.ToColorRef();
 
 		sdk.Submit(frame, all);
 		std::this_thread::sleep_for(std::chrono::milliseconds(1000 / FPS));

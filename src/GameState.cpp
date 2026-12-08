@@ -222,7 +222,7 @@ namespace
 					s.cloudy = weather->data.flags.any(RE::TESWeather::WeatherDataFlag::kCloudy);
 					s.lightningFrequency = static_cast<std::uint8_t>(weather->data.thunderLightningFrequency);
 					const auto& lc = weather->data.lightningColor;
-					s.lightningColor = Color(lc.red / 255.0f, lc.green / 255.0f, lc.blue / 255.0f);
+					s.lightningColor = Rgb(lc.red / 255.0f, lc.green / 255.0f, lc.blue / 255.0f);
 				}
 			}
 

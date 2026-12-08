@@ -88,7 +88,7 @@ namespace
 			}
 		}
 
-		void Hex(std::string_view a_key, Color& a_out) const
+		void Hex(std::string_view a_key, Rgb& a_out) const
 		{
 			if (auto v = Find(a_key)) {
 				auto s = *v;
@@ -98,7 +98,7 @@ namespace
 					s.erase(0, 2);
 				}
 				try {
-					a_out = Color::FromHex(static_cast<std::uint32_t>(std::stoul(s, nullptr, 16)));
+					a_out = Rgb::FromHex(static_cast<std::uint32_t>(std::stoul(s, nullptr, 16)));
 				} catch (...) {
 					logger::warn("Invalid color for {}: '{}'", a_key, *v);
 				}

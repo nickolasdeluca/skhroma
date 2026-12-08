@@ -40,11 +40,11 @@ struct Config
 	bool death{ true };
 
 	// [Colors]
-	Color health{ Palette::Health };
-	Color magicka{ Palette::Magicka };
-	Color stamina{ Palette::Stamina };
-	Color frost{ Palette::Frost };
-	Color combatColor{ Palette::Ember };
+	Rgb health{ Palette::Health };
+	Rgb magicka{ Palette::Magicka };
+	Rgb stamina{ Palette::Stamina };
+	Rgb frost{ Palette::Frost };
+	Rgb combatColor{ Palette::Ember };
 
 	static Config& Get();
 	void           Load(const std::filesystem::path& a_path);

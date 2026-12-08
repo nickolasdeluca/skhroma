@@ -24,9 +24,9 @@ private:
 	void Update(float a_dt);
 	void Compose(Chroma::Frame& a_frame);
 
-	[[nodiscard]] Color Ambient(float a_x, float a_y) const;
-	[[nodiscard]] Color Scene(float a_x, float a_y) const;
-	[[nodiscard]] Color Post(float a_x, float a_y, Color a_c) const;
+	[[nodiscard]] Rgb Ambient(float a_x, float a_y) const;
+	[[nodiscard]] Rgb Scene(float a_x, float a_y) const;
+	[[nodiscard]] Rgb Post(float a_x, float a_y, Rgb a_c) const;
 
 	void ComposeKeyboard(Chroma::Keyboard::CUSTOM_EFFECT_TYPE& a_kb);
 	void ComposeMouse(Chroma::Mouse::CUSTOM_EFFECT_TYPE2& a_mouse);
@@ -36,8 +36,8 @@ private:
 	void ComposeChromaLink(Chroma::ChromaLink::CUSTOM_EFFECT_TYPE& a_link);
 
 	// Helpers
-	[[nodiscard]] Color BarCell(const Color& a_color, float a_value, int a_index, int a_count, bool a_low) const;
-	[[nodiscard]] Color SurvivalCell(const Color& a_color, int a_stage, int a_maxStage, int a_cellFromBottom, int a_cells) const;
+	[[nodiscard]] Rgb BarCell(const Rgb& a_color, float a_value, int a_index, int a_count, bool a_low) const;
+	[[nodiscard]] Rgb SurvivalCell(const Rgb& a_color, int a_stage, int a_maxStage, int a_cellFromBottom, int a_cells) const;
 	[[nodiscard]] float Pulse(float a_hz) const;
 
 	const Config& _cfg{ Config::Get() };

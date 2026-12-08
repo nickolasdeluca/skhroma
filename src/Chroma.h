@@ -15,7 +15,7 @@ namespace Chroma
 		inline constexpr int CHROMA_CUSTOM = 2;
 		struct CUSTOM_EFFECT_TYPE
 		{
-			COLORREF Color[ROWS][COLS];
+			COLORREF Rgb[ROWS][COLS];
 		};
 
 		// Razer RZKEY encoding: high byte = row, low byte = column.
@@ -127,7 +127,7 @@ namespace Chroma
 		inline constexpr int CHROMA_CUSTOM2 = 8;
 		struct CUSTOM_EFFECT_TYPE2
 		{
-			COLORREF Color[ROWS][COLS];
+			COLORREF Rgb[ROWS][COLS];
 		};
 	}
 
@@ -137,7 +137,7 @@ namespace Chroma
 		inline constexpr int CHROMA_CUSTOM = 2;
 		struct CUSTOM_EFFECT_TYPE
 		{
-			COLORREF Color[LEDS];
+			COLORREF Rgb[LEDS];
 		};
 	}
 
@@ -147,7 +147,7 @@ namespace Chroma
 		inline constexpr int CHROMA_CUSTOM = 4;
 		struct CUSTOM_EFFECT_TYPE
 		{
-			COLORREF Color[LEDS];
+			COLORREF Rgb[LEDS];
 		};
 	}
 
@@ -158,7 +158,7 @@ namespace Chroma
 		inline constexpr int CHROMA_CUSTOM = 2;
 		struct CUSTOM_EFFECT_TYPE
 		{
-			COLORREF Color[ROWS][COLS];
+			COLORREF Rgb[ROWS][COLS];
 		};
 	}
 
@@ -168,7 +168,7 @@ namespace Chroma
 		inline constexpr int CHROMA_CUSTOM = 1;
 		struct CUSTOM_EFFECT_TYPE
 		{
-			COLORREF Color[LEDS];
+			COLORREF Rgb[LEDS];
 		};
 	}
 

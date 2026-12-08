@@ -28,7 +28,7 @@ namespace
 		return std::exp(-std::pow((p - 0.08f) / 0.05f, 2.0f)) + 0.6f * std::exp(-std::pow((p - 0.28f) / 0.06f, 2.0f));
 	}
 
-	Color TimeOfDay(float a_hour)
+	Rgb TimeOfDay(float a_hour)
 	{
 		using namespace Palette;
 		if (a_hour < 5.0f || a_hour >= 21.0f) return Night;
@@ -40,7 +40,7 @@ namespace
 	}
 
 	template <std::size_t R, std::size_t C>
-	void Set(Chroma::COLORREF (&a_grid)[R][C], int a_row, int a_col, const Color& a_c)
+	void Set(Chroma::COLORREF (&a_grid)[R][C], int a_row, int a_col, const Rgb& a_c)
 	{
 		if (a_row >= 0 && a_row < static_cast<int>(R) && a_col >= 0 && a_col < static_cast<int>(C)) {
 			a_grid[a_row][a_col] = a_c.ToColorRef();
@@ -196,7 +196,7 @@ void Renderer::Update(float a_dt)
 // -----------------------------------------------------------------------------
 // Scene
 // -----------------------------------------------------------------------------
-Color Renderer::Ambient(float a_x, float a_y) const
+Rgb Renderer::Ambient(float a_x, float a_y) const
 {
 	if (!_cfg.ambient) {
 		return Palette::Black;
@@ -209,7 +209,7 @@ Color Renderer::Ambient(float a_x, float a_y) const
 		return Palette::Torch * flicker;
 	}
 
-	Color c = TimeOfDay(_s.hour);
+	Rgb c = TimeOfDay(_s.hour);
 
 	if (_cfg.weather) {
 		if (_s.cloudy) {
@@ -234,7 +234,7 @@ Color Renderer::Ambient(float a_x, float a_y) const
 	return c;
 }
 
-Color Renderer::Scene(float a_x, float a_y) const
+Rgb Renderer::Scene(float a_x, float a_y) const
 {
 	using namespace Palette;
 
@@ -256,11 +256,11 @@ Color Renderer::Scene(float a_x, float a_y) const
 			return Night * (0.6f + 0.4f * Pulse(0.1f));
 		}
 		if (_s.mapMenu) {
-			return Color::FromHex(0xC8A060) * 0.3f;
+			return Rgb::FromHex(0xC8A060) * 0.3f;
 		}
 	}
 
-	Color c = Ambient(a_x, a_y) * _cfg.ambientBrightness;
+	Rgb c = Ambient(a_x, a_y) * _cfg.ambientBrightness;
 
 	// --- State tints -----------------------------------------------------------
 	if (_cfg.transformations) {
@@ -310,7 +310,7 @@ Color Renderer::Scene(float a_x, float a_y) const
 	return c;
 }
 
-Color Renderer::Post(float a_x, float a_y, Color a_c) const
+Rgb Renderer::Post(float a_x, float a_y, Rgb a_c) const
 {
 	using namespace Palette;
 	if (!_s.valid) {
@@ -333,7 +333,7 @@ Color Renderer::Post(float a_x, float a_y, Color a_c) const
 		a_c = Lerp(a_c, _cfg.health, std::min(_damageFlash, 1.0f));
 	}
 	if (_blockFlash > 0.0f) {
-		a_c = Screen(a_c, Color(0.75f, 0.85f, 1.0f), _blockFlash * 0.7f);
+		a_c = Screen(a_c, Rgb(0.75f, 0.85f, 1.0f), _blockFlash * 0.7f);
 	}
 
 	if (_lightning > 0.0f) {
@@ -369,17 +369,17 @@ Color Renderer::Post(float a_x, float a_y, Color a_c) const
 // -----------------------------------------------------------------------------
 // Widgets
 // -----------------------------------------------------------------------------
-Color Renderer::BarCell(const Color& a_color, float a_value, int a_index, int a_count, bool a_low) const
+Rgb Renderer::BarCell(const Rgb& a_color, float a_value, int a_index, int a_count, bool a_low) const
 {
 	const float fill = std::clamp(a_value * a_count - a_index, 0.0f, 1.0f);
-	Color c = Lerp(a_color * 0.05f, a_color, fill);
+	Rgb c = Lerp(a_color * 0.05f, a_color, fill);
 	if (a_low) {
 		c = c * (0.35f + 0.65f * Pulse(2.0f));
 	}
 	return c;
 }
 
-Color Renderer::SurvivalCell(const Color& a_color, int a_stage, int a_maxStage, int a_cellFromBottom, int a_cells) const
+Rgb Renderer::SurvivalCell(const Rgb& a_color, int a_stage, int a_maxStage, int a_cellFromBottom, int a_cells) const
 {
 	const float norm = std::clamp(static_cast<float>(a_stage) / static_cast<float>(a_maxStage), 0.0f, 1.0f);
 	const int   lit = static_cast<int>(std::round(norm * a_cells));
@@ -387,7 +387,7 @@ Color Renderer::SurvivalCell(const Color& a_color, int a_stage, int a_maxStage, 
 		return a_color * 0.05f;
 	}
 	// Shift towards red near the top of the meter.
-	Color c = Lerp(a_color, Palette::Health, static_cast<float>(a_cellFromBottom) / std::max(a_cells - 1, 1));
+	Rgb c = Lerp(a_color, Palette::Health, static_cast<float>(a_cellFromBottom) / std::max(a_cells - 1, 1));
 	if (a_stage >= a_maxStage) {
 		c = c * (0.3f + 0.7f * Pulse(1.0f));
 	}
@@ -399,14 +399,14 @@ void Renderer::ComposeKeyboard(Chroma::Keyboard::CUSTOM_EFFECT_TYPE& a_kb)
 	using namespace Chroma::Keyboard;
 	constexpr int NR = ROWS, NC = COLS;
 
-	Color grid[NR][NC];
+	Rgb grid[NR][NC];
 	for (int r = 0; r < NR; ++r) {
 		for (int c = 0; c < NC; ++c) {
 			grid[r][c] = Scene(c / float(NC - 1), r / float(NR - 1));
 		}
 	}
 
-	auto at = [&grid](std::uint16_t a_rz) -> Color& {
+	auto at = [&grid](std::uint16_t a_rz) -> Rgb& {
 		const auto k = FromRz(a_rz);
 		return grid[k.row][k.col];
 	};
@@ -435,7 +435,7 @@ void Renderer::ComposeKeyboard(Chroma::Keyboard::CUSTOM_EFFECT_TYPE& a_kb)
 
 		// Shout key (Z by default): dim while recovering, bright gold when ready.
 		if (const auto shoutKey = FromDIK(_s.keyShout); _cfg.shout && shoutKey) {
-			Color z = Palette::Shout;
+			Rgb z = Palette::Shout;
 			if (_s.voiceRecovery > 0.0f) {
 				const float progress = _shoutCooldownMax > 0.0f ? 1.0f - _s.voiceRecovery / _shoutCooldownMax : 0.0f;
 				z = Lerp(Palette::Health * 0.15f, Palette::Shout * 0.5f, progress);
@@ -449,7 +449,7 @@ void Renderer::ComposeKeyboard(Chroma::Keyboard::CUSTOM_EFFECT_TYPE& a_kb)
 			{
 				int   stage;
 				int   max;
-				Color color;
+				Rgb color;
 			} meters[4] = {
 				{ _s.hungerStage, 4, Palette::Hunger },
 				{ _s.thirstStage, 5, Palette::Thirst },
@@ -476,7 +476,7 @@ void Renderer::ComposeKeyboard(Chroma::Keyboard::CUSTOM_EFFECT_TYPE& a_kb)
 
 	for (int r = 0; r < NR; ++r) {
 		for (int c = 0; c < NC; ++c) {
-			a_kb.Color[r][c] = Post(c / float(NC - 1), r / float(NR - 1), grid[r][c]).ToColorRef(_cfg.brightness);
+			a_kb.Rgb[r][c] = Post(c / float(NC - 1), r / float(NR - 1), grid[r][c]).ToColorRef(_cfg.brightness);
 		}
 	}
 }
@@ -487,7 +487,7 @@ void Renderer::ComposeMouse(Chroma::Mouse::CUSTOM_EFFECT_TYPE2& a_mouse)
 	for (int r = 0; r < ROWS; ++r) {
 		for (int c = 0; c < COLS; ++c) {
 			const float x = c / float(COLS - 1), y = r / float(ROWS - 1);
-			Color col = Scene(x, y);
+			Rgb col = Scene(x, y);
 
 			// Side strips (rows 1..7): left = health, right = stamina, filled bottom-up.
 			if (_s.valid && _cfg.attributeBars && r >= 1 && r <= 7 && (c == 0 || c == COLS - 1)) {
@@ -495,7 +495,7 @@ void Renderer::ComposeMouse(Chroma::Mouse::CUSTOM_EFFECT_TYPE2& a_mouse)
 				col = c == 0 ? BarCell(_cfg.health, _s.HealthPct(), idx, 7, _s.HealthPct() < _cfg.lowHealth) :
 				               BarCell(_cfg.stamina, _s.StaminaPct(), idx, 7, _s.StaminaPct() < _cfg.lowStamina);
 			}
-			a_mouse.Color[r][c] = Post(x, y, col).ToColorRef(_cfg.brightness);
+			a_mouse.Rgb[r][c] = Post(x, y, col).ToColorRef(_cfg.brightness);
 		}
 	}
 }
@@ -514,7 +514,7 @@ void Renderer::ComposeMousepad(Chroma::Mousepad::CUSTOM_EFFECT_TYPE& a_pad)
 			x = 0.0f, y = 1.0f - (i - 10) / 4.0f;
 		}
 
-		Color c = Scene(x, y);
+		Rgb c = Scene(x, y);
 		if (_s.valid && _cfg.attributeBars) {
 			// Mirrors the HUD: magicka (left side), health (bottom), stamina (right side).
 			if (i >= 10) {
@@ -525,7 +525,7 @@ void Renderer::ComposeMousepad(Chroma::Mousepad::CUSTOM_EFFECT_TYPE& a_pad)
 				c = BarCell(_cfg.stamina, _s.StaminaPct(), 4 - i, 5, _s.StaminaPct() < _cfg.lowStamina);
 			}
 		}
-		a_pad.Color[i] = Post(x, y, c).ToColorRef(_cfg.brightness);
+		a_pad.Rgb[i] = Post(x, y, c).ToColorRef(_cfg.brightness);
 	}
 }
 
@@ -534,7 +534,7 @@ void Renderer::ComposeHeadset(Chroma::Headset::CUSTOM_EFFECT_TYPE& a_headset)
 	using namespace Chroma::Headset;
 	for (int i = 0; i < LEDS; ++i) {
 		const float x = i / float(LEDS - 1);
-		a_headset.Color[i] = Post(x, 0.5f, Scene(x, 0.5f)).ToColorRef(_cfg.brightness);
+		a_headset.Rgb[i] = Post(x, 0.5f, Scene(x, 0.5f)).ToColorRef(_cfg.brightness);
 	}
 }
 
@@ -544,7 +544,7 @@ void Renderer::ComposeKeypad(Chroma::Keypad::CUSTOM_EFFECT_TYPE& a_keypad)
 	for (int r = 0; r < ROWS; ++r) {
 		for (int c = 0; c < COLS; ++c) {
 			const float x = c / float(COLS - 1), y = r / float(ROWS - 1);
-			Color col = Scene(x, y);
+			Rgb col = Scene(x, y);
 			if (_s.valid) {
 				const int fromBottom = ROWS - 1 - r;
 				if (c == COLS - 1 && _cfg.attributeBars) {
@@ -552,13 +552,13 @@ void Renderer::ComposeKeypad(Chroma::Keypad::CUSTOM_EFFECT_TYPE& a_keypad)
 				} else if (c < 4 && _cfg.survival && _s.sunhelm) {
 					const int   stages[4] = { _s.hungerStage, _s.thirstStage, _s.fatigueStage, _s.coldStage };
 					const int   maxes[4] = { 4, 5, 5, 5 };
-					const Color colors[4] = { Palette::Hunger, Palette::Thirst, Palette::Fatigue, _cfg.frost };
+					const Rgb colors[4] = { Palette::Hunger, Palette::Thirst, Palette::Fatigue, _cfg.frost };
 					if (stages[c] >= 0) {
 						col = SurvivalCell(colors[c], stages[c], maxes[c], fromBottom, ROWS);
 					}
 				}
 			}
-			a_keypad.Color[r][c] = Post(x, y, col).ToColorRef(_cfg.brightness);
+			a_keypad.Rgb[r][c] = Post(x, y, col).ToColorRef(_cfg.brightness);
 		}
 	}
 }
@@ -568,7 +568,7 @@ void Renderer::ComposeChromaLink(Chroma::ChromaLink::CUSTOM_EFFECT_TYPE& a_link)
 	using namespace Chroma::ChromaLink;
 	for (int i = 0; i < LEDS; ++i) {
 		const float x = i / float(LEDS - 1);
-		a_link.Color[i] = Post(x, 0.5f, Scene(x, 0.5f)).ToColorRef(_cfg.brightness);
+		a_link.Rgb[i] = Post(x, 0.5f, Scene(x, 0.5f)).ToColorRef(_cfg.brightness);
 	}
 }
 

@@ -45,11 +45,12 @@ namespace
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
-	SKSE::Init(a_skse);
+	// The log opens before SKSE::Init so that a failure while loading the Address Library still leaves a log behind.
 	SetupLog();
-
 	const auto runtime = REL::Module::get().version();
 	logger::info("{} v{}.{}.{} loading (Skyrim {})", PLUGIN_NAME, PLUGIN_VERSION_MAJOR, PLUGIN_VERSION_MINOR, PLUGIN_VERSION_PATCH, runtime.string());
+
+	SKSE::Init(a_skse, { .log = false });
 
 	Config::Get().Load("Data/SKSE/Plugins/" PLUGIN_NAME ".ini");
 

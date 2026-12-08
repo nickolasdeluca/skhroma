@@ -51,7 +51,7 @@ struct GameSnapshot
 	bool          snowing{ false };
 	bool          cloudy{ false };
 	std::uint8_t  lightningFrequency{ 0 };
-	Color         lightningColor{ Palette::White };
+	Rgb         lightningColor{ Palette::White };
 
 	// SunHelm (stage = -1 when unknown / mod absent)
 	bool  sunhelm{ false };
